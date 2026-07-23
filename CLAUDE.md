@@ -78,7 +78,7 @@ a   Acc Type (High/Mid/Low/'')    tam  TAM Subscription
 uf  estado matriz                 ps   politicamente sensível (bool)
 ci  cidade                        pv   # PdVs
 t   território (T0–T5, Velocity, OEM, Sem território)
-d   diretor (Cesar/Varela/Brandão)     mc   # marcas
+d   diretor (Varela/Brandão)           mc   # marcas
 cl  já é cliente (bool)           mk   mercado
 
 Só clientes (cl=true):
@@ -109,6 +109,10 @@ Números de referência da base 06/jan/2026: 2.047 grupos · 461 clientes · MRR
 | TAM | Guilherme Sandrini Cunha | T3 (RJ, ES, DF) |
 | TAM | Geraldo Stein da Silveira | T4 (AL, CE, MA, PB, PE, PI, RN, SE, BA) |
 | VSAM | Natiara Paulino | Velocity |
+| Diretor | Daniel Brandão | T1, T2, T4 |
+| Diretor | Varela | T0, T3, T5, Velocity, OEM, Sem território |
+
+> Cesar era o terceiro diretor listado na base histórica — foi demitido em 2026. Ignorar quando aparecer em `data.json`/`dist` gerados de bases anteriores.
 
 Nota: a base xlsx **não tem coluna de rep por conta** — a atribuição é território × cargo. O de-para acima permite derivar "minha carteira" (rep → territórios → contas). O template já tem placeholder opcional `__RESP__` no build.py para injetar este JSON quando o filtro for implementado.
 
