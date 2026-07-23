@@ -14,6 +14,8 @@
     {"nome": "Luis Aparecido Ferreira",                "cargo": "TAM",  "territorios": ["T2"], "ufs": ["PR","SC","RS"],    "email": "luis.ferreira@dealerspace.ai"},
     {"nome": "Guilherme Sandrini Cunha",               "cargo": "TAM",  "territorios": ["T3"], "ufs": ["RJ","ES","DF"],    "email": "guilherme.sandrini@dealerspace.ai"},
     {"nome": "Geraldo Stein da Silveira",              "cargo": "TAM",  "territorios": ["T4"], "ufs": ["AL","CE","MA","PB","PE","PI","RN","SE","BA"], "email": "geraldo.stein@dealerspace.ai"},
-    {"nome": "Natiara Paulino",                        "cargo": "VSAM", "territorios": ["Velocity"],                       "email": "natiara.paulino@dealerspace.ai"}
+    {"nome": "Natiara Paulino",                        "cargo": "VSAM", "territorios": ["Velocity"],                       "email": "natiara.paulino@dealerspace.ai"},
+    {"nome": "Daniel Brandão",                         "cargo": "Diretor", "territorios": ["T1", "T2", "T4"],              "email": "daniel.brandao@dealerspace.ai"},
+    {"nome": "Varela",                                 "cargo": "Diretor", "territorios": ["T0", "T3", "T5", "Velocity", "OEM", "Sem território"], "email": "fintech@dealerspace.ai"}
   ]
 }
