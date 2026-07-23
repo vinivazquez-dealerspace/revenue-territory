@@ -1,0 +1,12 @@
+# Base xlsx com dados sensíveis (MRR por cliente) — não versionar
+data/*.xlsx
+data/*.xls
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS
+.DS_Store

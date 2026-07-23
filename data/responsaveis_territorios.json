@@ -1,0 +1,19 @@
+{
+  "_fonte": "Planilha de responsáveis por território enviada pelo CEO em 23/07/2026",
+  "_nota": "BDs e DSMs cobrem múltiplos territórios; TAMs têm recorte por UF anotado entre parênteses na origem. VSAM é a função de account management do Velocity.",
+  "responsaveis": [
+    {"nome": "Ana Cristina Silva de Sousa",            "cargo": "BD",   "territorios": ["T0", "T2", "T5"],                 "email": "ana.sousa@dealerspace.ai"},
+    {"nome": "Alexandre Silva Santos",                 "cargo": "BD",   "territorios": ["T1", "T3", "T4"],                 "email": "alexandre.santos@dealerspace.ai"},
+    {"nome": "Raphael Almeida de Oliveira",            "cargo": "DSM",  "territorios": ["T0", "T3"],                       "email": "raphael.almeida@dealerspace.ai"},
+    {"nome": "Oswair de Andrade Silva",                "cargo": "DSM",  "territorios": ["T1"],                             "email": "oswair.andrade@dealerspace.ai"},
+    {"nome": "Fernanda de Souza Valensuela Naimaier",  "cargo": "DSM",  "territorios": ["T2"],                             "email": "fernanda.naimaier@dealerspace.ai"},
+    {"nome": "Ramon Rocha do Nascimento",              "cargo": "DSM",  "territorios": ["T4"],                             "email": "ramon.rocha@dealerspace.ai"},
+    {"nome": "Juliana Galassi Bertoti",                "cargo": "DSM",  "territorios": ["Velocity"],                       "email": "juliana.bertoti@dealerspace.ai"},
+    {"nome": "Natália Cristina Dias",                  "cargo": "DSM",  "territorios": ["T5"], "ufs": ["AC","AM","AP","DF","GO","MS","MT","PA","RO","RR","TO"], "email": "natalia.dias@dealerspace.ai"},
+    {"nome": "Marcelo Henrique Goncalves Maciel",      "cargo": "TAM",  "territorios": ["T0", "T1"], "ufs": ["SP","MG"],   "email": "marcelo.maciel@dealerspace.ai"},
+    {"nome": "Luis Aparecido Ferreira",                "cargo": "TAM",  "territorios": ["T2"], "ufs": ["PR","SC","RS"],    "email": "luis.ferreira@dealerspace.ai"},
+    {"nome": "Guilherme Sandrini Cunha",               "cargo": "TAM",  "territorios": ["T3"], "ufs": ["RJ","ES","DF"],    "email": "guilherme.sandrini@dealerspace.ai"},
+    {"nome": "Geraldo Stein da Silveira",              "cargo": "TAM",  "territorios": ["T4"], "ufs": ["AL","CE","MA","PB","PE","PI","RN","SE","BA"], "email": "geraldo.stein@dealerspace.ai"},
+    {"nome": "Natiara Paulino",                        "cargo": "VSAM", "territorios": ["Velocity"],                       "email": "natiara.paulino@dealerspace.ai"}
+  ]
+}

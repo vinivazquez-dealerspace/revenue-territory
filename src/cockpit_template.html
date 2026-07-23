@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DealerSpace · Cockpit de Território</title>
+<style>
+  :root{
+    --bg:#1D1E20; --surface:#252628; --surface2:#2C2E31; --surface3:#34373B;
+    --border:#3A3D42; --text:#F2F3F0; --muted:#9BA0A6; --faint:#6B7076;
+    --lima:#C8E551; --neon:#E0FF74; --red:#F87171; --amber:#FBBF24; --blue:#7DB8F0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{font-size:15px;}
+  body{background:var(--bg); color:var(--text); font-family:Arial, Helvetica, sans-serif; min-height:100vh;}
+
+  .tri{position:fixed; top:0; left:0; width:0; height:0; border-top:46px solid var(--lima); border-right:46px solid transparent; z-index:60;}
+  .topline{position:fixed; top:0; left:0; right:0; height:4px; background:var(--lima); z-index:59;}
+  header{position:sticky; top:0; z-index:50; background:rgba(29,30,32,.96); backdrop-filter:blur(6px); border-bottom:1px solid var(--border); padding:18px 28px 0 28px;}
+  .hrow{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;}
+  .brand{font-size:11px; font-weight:bold; letter-spacing:4px; color:var(--lima); text-transform:uppercase;}
+  h1{font-size:21px; font-weight:bold; letter-spacing:.3px;}
+  .dataref{margin-left:auto; font-size:11px; color:var(--faint); letter-spacing:1px;}
+
+  .tabs{display:flex; gap:2px; margin-top:14px;}
+  .tab{appearance:none; border:1px solid var(--border); border-bottom:none; background:var(--surface); color:var(--muted);
+       padding:9px 18px; font-family:inherit; font-size:12px; font-weight:bold; letter-spacing:1.5px; text-transform:uppercase;
+       cursor:pointer; border-radius:6px 6px 0 0;}
+  .tab small{display:block; font-weight:normal; letter-spacing:.2px; text-transform:none; font-size:11px; color:var(--faint); margin-top:2px;}
+  .tab.active{background:var(--lima); color:#1D1E20; border-color:var(--lima);}
+  .tab.active small{color:#3d451c;}
+  .tab:focus-visible{outline:2px solid var(--neon); outline-offset:2px;}
+
+  .filters{display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:12px 28px; background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:40;}
+  .filters label{font-size:10px; color:var(--faint); letter-spacing:1.5px; text-transform:uppercase; display:block; margin-bottom:3px;}
+  select,input[type=search]{background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:5px; padding:7px 9px; font-family:inherit; font-size:13px; min-width:120px;}
+  input[type=search]{min-width:220px;}
+  select:focus,input:focus{outline:1px solid var(--lima);}
+  .btn{background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:5px; padding:7px 12px; font-family:inherit; font-size:12px; cursor:pointer;}
+  .btn:hover{border-color:var(--lima); color:var(--lima);}
+  .btn.mini{padding:4px 9px; font-size:11px;}
+
+  main{padding:22px 28px 60px 28px; max-width:1500px; margin:0 auto;}
+  .seclabel{font-size:11px; font-weight:bold; letter-spacing:4px; color:var(--lima); text-transform:uppercase; margin:26px 0 10px 0;}
+  .seclabel:first-child{margin-top:4px;}
+
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px;}
+  .kpi{background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--lima); border-radius:7px; padding:13px 15px;}
+  .kpi .kl{font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted);}
+  .kpi .kv{font-size:23px; font-weight:bold; color:var(--neon); margin-top:5px; line-height:1.1;}
+  .kpi .ks{font-size:11px; color:var(--faint); margin-top:4px;}
+  .kpi.warn{border-left-color:var(--amber);} .kpi.warn .kv{color:var(--amber);}
+  .kpi.risk{border-left-color:var(--red);} .kpi.risk .kv{color:var(--red);}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media(max-width:980px){.grid2{grid-template-columns:1fr;} .filters{position:static;}}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px 18px;}
+  .card h3{font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); font-weight:bold; margin-bottom:12px;}
+
+  .brow{display:grid; grid-template-columns:86px 1fr 150px; gap:10px; align-items:center; margin-bottom:8px; font-size:12px;}
+  .btrack{background:var(--surface3); border-radius:3px; height:16px; overflow:hidden;}
+  .bfill{height:100%; background:var(--lima); border-radius:3px; min-width:2px;}
+  .bfill.alt{background:var(--blue);}
+  .bval{color:var(--muted); font-size:11px; white-space:nowrap;}
+
+  .blockbar{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:0 0 8px 0;}
+  .blockbar .bl{font-size:10px; color:var(--faint); letter-spacing:1.5px; text-transform:uppercase;}
+  .blockbar select{min-width:150px; padding:5px 8px; font-size:12px;}
+  .blockbar .spacer{margin-left:auto;}
+  .hint{font-size:11px; color:var(--faint);}
+
+  .twrap{overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:8px;}
+  table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  thead th{position:sticky; top:0; background:var(--surface2); color:var(--muted); font-size:10px; letter-spacing:1.2px; text-transform:uppercase; text-align:left; padding:10px 10px; border-bottom:1px solid var(--border); cursor:pointer; user-select:none; white-space:nowrap;}
+  thead th.sorted{color:var(--lima);}
+  thead th .arr{font-size:9px;}
+  tbody td{padding:7px 10px; border-bottom:1px solid #2b2d30; white-space:nowrap;}
+  tbody tr:hover{background:var(--surface2);}
+  td.r,th.r{text-align:right;}
+  .gname{font-weight:bold; color:var(--text); max-width:230px; overflow:hidden; text-overflow:ellipsis;}
+  .sub{color:var(--faint); font-size:11px;}
+  .money{color:var(--neon); font-weight:bold;}
+  .money.dim{color:var(--muted); font-weight:normal;}
+
+  .badge{display:inline-block; font-size:10px; font-weight:bold; letter-spacing:.5px; padding:2px 7px; border-radius:9px;}
+  .b-high{background:var(--amber); color:#3a2c00;}
+  .b-mid{background:var(--surface3); color:var(--neon); border:1px solid var(--neon);}
+  .b-low{background:var(--surface3); color:var(--muted); border:1px solid var(--border);}
+  .b-ps{background:var(--red); color:#fff;}
+
+  .chips{display:flex; gap:4px;}
+  .chip{font-size:9.5px; font-weight:bold; letter-spacing:.5px; padding:3px 6px; border-radius:4px; background:var(--surface3); color:var(--faint); border:1px solid var(--border);}
+  .chip.on{background:rgba(200,229,81,.16); color:var(--lima); border-color:var(--lima);}
+  .chip.gap{background:rgba(251,191,36,.1); color:var(--amber); border-color:var(--amber); border-style:dashed;}
+
+  .prio-sel{background:var(--surface3); border:1px solid var(--border); border-radius:9px; color:var(--muted);
+            font-family:inherit; font-size:10.5px; font-weight:bold; padding:3px 5px; cursor:pointer; min-width:78px;}
+  .prio-sel.p-ALTA{border-color:var(--lima); color:#1D1E20; background:var(--lima);}
+  .prio-sel.p-MEDIA{border-color:var(--lima); color:var(--lima); background:var(--surface3);}
+  .prio-sel.p-BAIXA{border-color:var(--border); color:var(--muted);}
+  .prio-sel option{background:var(--surface2); color:var(--text);}
+  .rst{background:none; border:none; color:var(--amber); cursor:pointer; font-size:13px; padding:0 3px;}
+  .editdot{color:var(--amber); font-size:14px; vertical-align:middle;}
+
+  .morebar{text-align:center; padding:12px;}
+  .count{font-size:11px; color:var(--faint); margin:8px 2px;}
+  .alert{background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--amber); border-radius:6px; padding:10px 14px; font-size:12.5px; margin-bottom:8px;}
+  .alert b{color:var(--amber);}
+  .alert.red{border-left-color:var(--red);} .alert.red b{color:var(--red);}
+  footer{border-top:1px solid var(--border); margin-top:40px; padding:14px 28px; font-size:11px; color:var(--faint); letter-spacing:1px;}
+  footer span{color:var(--lima);}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="topline"></div><div class="tri"></div>
+<header>
+  <div class="hrow">
+    <span class="brand">DealerSpace</span>
+    <h1>Cockpit de Território</h1>
+    <span class="dataref">BASE OFICIAL · 06 JAN 2026 · v2</span>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-view="dsm" role="tab">DSM · Gestão<small>Visão do território</small></button>
+    <button class="tab" data-view="tam" role="tab">TAM · Carteira<small>Base, cross-sell & white-space</small></button>
+    <button class="tab" data-view="bd" role="tab">BD · Prospecção<small>Novas logos & cross-sell</small></button>
+  </div>
+</header>
+
+<div class="filters">
+  <div><label>Território</label><select id="fT"></select></div>
+  <div><label>Diretor</label><select id="fD"></select></div>
+  <div><label>Acc Type</label><select id="fA"></select></div>
+  <div><label>UF</label><select id="fU"></select></div>
+  <div><label>Buscar grupo</label><input type="search" id="fQ" placeholder="Nome do grupo…"></div>
+</div>
+
+<main>
+  <!-- ============ DSM ============ -->
+  <section id="view-dsm">
+    <div class="seclabel">Painel do Território</div>
+    <div class="kpis" id="dsmKpis"></div>
+
+    <div class="grid2" style="margin-top:14px;">
+      <div class="card">
+        <h3>Penetração de produtos <span class="sub">(% dos clientes ativos com o produto)</span></h3>
+        <div id="dsmPen"></div>
+      </div>
+      <div class="card">
+        <h3>Concentração de MRR — Top 10 clientes</h3>
+        <div id="dsmTop10"></div>
+      </div>
+    </div>
+
+    <div class="seclabel">Carteira — Todos os Clientes</div>
+    <div id="ct-dsm"></div>
+
+    <div class="seclabel">Alertas do Território</div>
+    <div id="dsmAlerts"></div>
+  </section>
+
+  <!-- ============ TAM ============ -->
+  <section id="view-tam" class="hidden">
+    <div class="seclabel">Carteira de Clientes</div>
+    <div class="kpis" id="tamKpis"></div>
+    <div style="height:12px;"></div>
+    <div id="ct-tam"></div>
+
+    <div class="seclabel">White-space — Novas Logos <span class="sub" style="letter-spacing:0; text-transform:none;">(grupos sem produto · MRR de oportunidade por produto)</span></div>
+    <div id="ws-tam"></div>
+  </section>
+
+  <!-- ============ BD ============ -->
+  <section id="view-bd" class="hidden">
+    <div class="seclabel">Mapa de Prospecção</div>
+    <div class="kpis" id="bdKpis"></div>
+
+    <div class="seclabel">White-space — Novas Logos <span class="sub" style="letter-spacing:0; text-transform:none;">(grupos sem produto · MRR de oportunidade por produto)</span></div>
+    <div id="ws-bd"></div>
+
+    <div class="seclabel">Cross-sell na Base Instalada</div>
+    <div id="ct-bd"></div>
+  </section>
+</main>
+
+<footer>DealerSpace <span>|</span> Cockpit de Território · Protótipo v2 · Fonte: Base Oficial de Territórios (aba DB-Territorios) · Cross-sell considera apenas clientes com CRM Vendas (produto âncora) · Prioridades editadas valem para a sessão atual — exporte o CSV para registrá-las</footer>
+
+<script>
+const DATA = __DATA__;
+
+/* ---------- helpers ---------- */
+const fmtBRL = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+const fmtK = v => v >= 1e6 ? 'R$ ' + (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1}) + ' mi'
+                : v >= 1e3 ? 'R$ ' + Math.round(v/1e3).toLocaleString('pt-BR') + ' mil' : fmtBRL(v);
+const pct = (a,b) => b>0 ? (100*a/b).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%' : '—';
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+
+const PRODS = [
+  {k:'sites', label:'Sites'}, {k:'crmv', label:'CRM V'}, {k:'crmp', label:'CRM P'},
+  {k:'chat', label:'Chat'}, {k:'fi', label:'F&I'}, {k:'ai', label:'AI'}
+];
+const ACC_SCORE = {High:3, Mid:2, Low:1};
+const PRIO_ORDER = {'ALTA':3,'MÉDIA':2,'BAIXA':1,'—':0};
+
+/* prioridade editada pelo usuário — compartilhada entre as três visões (sessão atual) */
+const PRIO_EDIT = {};
+
+/* cross-sell (regra oficial: só clientes com CRM Vendas; gaps = CRM Pós, Chat, F&I) */
+function crossSell(r){
+  if(!r.cl || !r.tem || !r.tem.crmv) return null;
+  const gaps = [];
+  let gapVal = 0;
+  if(!r.tem.crmp){ gaps.push('CRM Pós'); gapVal += r.tcp||0; }
+  if(!r.tem.chat){ gaps.push('Chat');    gapVal += r.tch||0; }
+  if(!r.tem.fi){   gaps.push('F&I');     gapVal += r.tfi||0; }
+  if(gaps.length===0) return {gaps, gapVal:0, score:0, prio:'—', seq:'Carteira completa'};
+  const score = gaps.length*30 + gapVal/1000 + (r.ms||0)/500 + (ACC_SCORE[r.a]||0)*10;
+  let prio = 'BAIXA';
+  if(gaps.length===3) prio = (r.a==='High'||r.a==='Mid') ? 'ALTA' : 'MÉDIA';
+  else if(gaps.length===2) prio = (r.a==='High') ? 'ALTA' : 'MÉDIA';
+  const seq = gaps.length===3 ? 'CRM Pós → Chat → F&I' : gaps.join(' → ');
+  return {gaps, gapVal, score, prio, seq};
+}
+function effPrio(r){
+  return PRIO_EDIT[r.g] || (r.cs && r.cs.gapVal>0 ? r.cs.prio : '—');
+}
+
+/* ---------- filtros globais ---------- */
+const state = {view:'dsm', t:'', d:'', a:'', u:'', q:''};
+
+function fillSelect(el, values, allLabel){
+  el.innerHTML = '<option value="">'+allLabel+'</option>' +
+    values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+}
+(function init(){
+  const terrs = [...new Set(DATA.map(r=>r.t))].sort((a,b)=>{
+    const o = {T0:0,T1:1,T2:2,T3:3,T4:4,T5:5,Velocity:6,OEM:7};
+    return (o[a]??9)-(o[b]??9) || a.localeCompare(b);
+  });
+  fillSelect($('fT'), terrs, 'Todos os territórios');
+  fillSelect($('fD'), [...new Set(DATA.map(r=>r.d).filter(Boolean))].sort(), 'Todos os diretores');
+  fillSelect($('fA'), ['High','Mid','Low'], 'Todos os Acc Types');
+  fillSelect($('fU'), [...new Set(DATA.map(r=>r.uf).filter(Boolean))].sort(), 'Todas as UFs');
+})();
+
+function filtered(){
+  const q = state.q.toLowerCase();
+  return DATA.filter(r =>
+    (!state.t || r.t===state.t) &&
+    (!state.d || r.d===state.d) &&
+    (!state.a || r.a===state.a) &&
+    (!state.u || r.uf===state.u) &&
+    (!q || r.g.toLowerCase().includes(q))
+  );
+}
+
+/* =====================================================================
+   BLOCO REUTILIZÁVEL 1 — Carteira de clientes
+   MRR selecionável (total ou por produto), prioridade editável, cross-sell
+===================================================================== */
+const CT = {
+  dsm: {metric:'ms', sort:{k:'mval',dir:-1}, limit:100, cross:false, showCross:false},
+  tam: {metric:'ms', sort:{k:'score',dir:-1}, limit:100, cross:false, showCross:true},
+  bd:  {metric:'ms', sort:{k:'score',dir:-1}, limit:100, cross:true,  showCross:true},
+};
+const METRIC_LABELS = {ms:'MRR Total', sites:'MRR Sites', crmv:'MRR CRM V', crmp:'MRR CRM P', chat:'MRR Chat', fi:'MRR F&I', ai:'MRR AI'};
+
+function ctRows(id){
+  const st = CT[id];
+  return filtered().filter(r=>r.cl).map(r=>{
+    const cs = crossSell(r);
+    const mval = st.metric==='ms' ? r.ms : ((r.mrr && r.mrr[st.metric])||0);
+    return {...r, cs, mval, score: cs?cs.score:0, gapVal: cs?cs.gapVal:0};
+  }).filter(r=> !st.cross || (r.cs && r.cs.gapVal>0));
+}
+
+function renderClientTable(id){
+  const st = CT[id];
+  const host = $('ct-'+id);
+  const rows = ctRows(id);
+
+  const {k,dir} = st.sort;
+  const get = r => k==='g'?r.g.toLowerCase() : k==='a'?(ACC_SCORE[r.a]||0) : k==='mval'?r.mval
+              : k==='gapVal'?r.gapVal : k==='prio'?(PRIO_ORDER[effPrio(r)]||0) : r.score;
+  rows.sort((x,y)=>{const a=get(x),b=get(y); return (a>b?1:a<b?-1:0)*dir;});
+
+  const mrrHdr = METRIC_LABELS[st.metric];
+  const cols = [['g','Grupo'],['a','Acc'],['loc','Cidade / UF'],['prods','Produtos (verde = ativo · tracejado = gap)'],
+                ['mval',mrrHdr],['gapVal','TAM cross-sell'],['prio','Prioridade (editável)'],['seq','Sequência sugerida']];
+
+  let html = `
+  <div class="blockbar">
+    <span class="bl">Métrica de MRR</span>
+    <select data-role="metric">${Object.entries(METRIC_LABELS).map(([v,l])=>`<option value="${v}"${st.metric===v?' selected':''}>${l}</option>`).join('')}</select>
+    ${st.showCross?`<label style="font-size:12px;color:var(--muted);cursor:pointer;"><input type="checkbox" data-role="cross"${st.cross?' checked':''}> Somente oportunidades de cross-sell</label>`:''}
+    <span class="spacer"></span>
+    <span class="hint">Prioridade sugerida pela regra oficial — clique para editar · <span class="editdot">●</span> = editada</span>
+    <button class="btn mini" data-role="csv">Exportar CSV</button>
+  </div>
+  <div class="count">${Math.min(st.limit,rows.length)} de ${rows.length} contas · ordenado por ${({g:'grupo',a:'Acc Type',mval:mrrHdr,gapVal:'TAM cross-sell',prio:'prioridade',score:'score'})[k]||k}</div>
+  <div class="twrap"><table><thead><tr>`;
+  for(const [ck,cl] of cols){
+    const sortable = ['g','a','mval','gapVal','prio','score'].includes(ck);
+    const right = ['mval','gapVal'].includes(ck);
+    html += `<th data-sort="${sortable?ck:''}" class="${k===ck?'sorted ':''}${right?'r':''}">${cl}${k===ck?' <span class="arr">'+(dir>0?'▲':'▼')+'</span>':''}</th>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  for(const r of rows.slice(0,st.limit)){
+    const chips = PRODS.map(p=>{
+      const on = r.tem && r.tem[p.k];
+      const isGap = r.cs && r.cs.gaps.some(g=>(g==='Chat'&&p.k==='chat')||(g==='CRM Pós'&&p.k==='crmp')||(g==='F&I'&&p.k==='fi'));
+      return `<span class="chip ${on?'on':(isGap?'gap':'')}">${p.label}</span>`;
+    }).join('');
+    const ep = effPrio(r);
+    const edited = !!PRIO_EDIT[r.g];
+    const cls = ep==='ALTA'?'p-ALTA':ep==='MÉDIA'?'p-MEDIA':ep==='BAIXA'?'p-BAIXA':'';
+    const prioCell = `
+      <select class="prio-sel ${cls}" data-g="${esc(r.g)}">
+        ${['—','ALTA','MÉDIA','BAIXA'].map(p=>`<option value="${p}"${ep===p?' selected':''}>${p}</option>`).join('')}
+      </select>${edited?` <span class="editdot" title="Prioridade editada">●</span><button class="rst" data-rst="${esc(r.g)}" title="Voltar à prioridade sugerida">↺</button>`:''}`;
+    html += `<tr>
+      <td class="gname">${esc(r.g)}${r.ps?' <span class="badge b-ps" title="Politicamente sensível">PS</span>':''}</td>
+      <td>${r.a?`<span class="badge b-${r.a.toLowerCase()}">${r.a}</span>`:'<span class="sub">—</span>'}</td>
+      <td class="sub">${esc(r.ci)}${r.ci&&r.uf?' / ':''}${esc(r.uf)}</td>
+      <td><div class="chips">${chips}</div></td>
+      <td class="r ${r.mval>0?'money':'sub'}">${r.mval>0?fmtBRL(r.mval):'—'}</td>
+      <td class="r ${r.gapVal>0?'money dim':'sub'}">${r.gapVal>0?fmtBRL(r.gapVal):'—'}</td>
+      <td>${prioCell}</td>
+      <td class="sub">${r.cs?esc(r.cs.seq):'Sem CRM Vendas — abrir com o âncora'}</td></tr>`;
+  }
+  html += `</tbody></table></div>
+  <div class="morebar"><button class="btn ${rows.length<=st.limit?'hidden':''}" data-role="more">Mostrar mais</button></div>`;
+  host.innerHTML = html;
+
+  /* wiring */
+  host.querySelector('[data-role=metric]').onchange = e=>{
+    st.metric = e.target.value;
+    if(st.sort.k==='mval') st.sort={k:'mval',dir:-1};
+    renderClientTable(id);
+  };
+  const cx = host.querySelector('[data-role=cross]');
+  if(cx) cx.onchange = e=>{st.cross=e.target.checked; st.limit=100; renderClientTable(id);};
+  host.querySelector('[data-role=csv]').onclick = ()=>exportClientCsv(id);
+  const more = host.querySelector('[data-role=more]');
+  if(more) more.onclick = ()=>{st.limit+=200; renderClientTable(id);};
+  host.querySelectorAll('th[data-sort]').forEach(th=>{
+    if(!th.dataset.sort) return;
+    th.onclick = ()=>{const kk=th.dataset.sort;
+      st.sort = st.sort.k===kk ? {k:kk,dir:-st.sort.dir} : {k:kk,dir:-1};
+      renderClientTable(id);};
+  });
+  host.querySelectorAll('.prio-sel').forEach(sel=>{
+    sel.onchange = ()=>{ PRIO_EDIT[sel.dataset.g] = sel.value; renderAll(); };
+  });
+  host.querySelectorAll('.rst').forEach(b=>{
+    b.onclick = ()=>{ delete PRIO_EDIT[b.dataset.rst]; renderAll(); };
+  });
+}
+
+function exportClientCsv(id){
+  const st = CT[id];
+  const rows = ctRows(id);
+  const head = ['Grupo','Acc Type','Cidade','UF','Território','Diretor',
+    'MRR Sites','MRR CRM V','MRR CRM P','MRR Chat','MRR F&I','MRR AI','MRR Total',
+    'TAM Cross-sell','Prioridade sugerida','Prioridade final','Editada?','Sequência'];
+  const lines = rows.map(r=>[r.g,r.a,r.ci,r.uf,r.t,r.d,
+    r.mrr?r.mrr.sites:0,r.mrr?r.mrr.crmv:0,r.mrr?r.mrr.crmp:0,r.mrr?r.mrr.chat:0,r.mrr?r.mrr.fi:0,r.mrr?r.mrr.ai:0,r.ms,
+    r.gapVal, r.cs&&r.cs.gapVal>0?r.cs.prio:'—', effPrio(r), PRIO_EDIT[r.g]?'Sim':'Não', r.cs?r.cs.seq:'']);
+  downloadCsv(head, lines, 'cockpit_carteira_'+id+(state.t?'_'+state.t:''));
+}
+
+/* =====================================================================
+   BLOCO REUTILIZÁVEL 2 — White-space de novas logos (TAM por produto)
+===================================================================== */
+const WS = {
+  tam: {sort:{k:'tam',dir:-1}, limit:100},
+  bd:  {sort:{k:'tam',dir:-1}, limit:100},
+};
+function wsRows(){ return filtered().filter(r=>!r.cl); }
+
+function renderWhitespace(id){
+  const st = WS[id];
+  const host = $('ws-'+id);
+  const rows = wsRows();
+
+  const {k,dir} = st.sort;
+  const get = r => k==='g'?r.g.toLowerCase() : k==='a'?(ACC_SCORE[r.a]||0) : k==='pv'?(r.pv||0)
+              : k==='tam'?(r.tam||0) : ((r.tpp&&r.tpp[k])||0);
+  rows.sort((x,y)=>{const a=get(x),b=get(y); return (a>b?1:a<b?-1:0)*dir;});
+
+  const cols = [['g','Grupo'],['a','Acc'],['pv','PdVs'],['loc','Cidade / UF'],
+    ...PRODS.map(p=>[p.k,'Opp '+p.label]), ['tam','Opp Total']];
+
+  let html = `
+  <div class="blockbar">
+    <span class="hint">MRR de oportunidade estimado por produto (TAM) · grupos que ainda não são clientes</span>
+    <span class="spacer"></span>
+    <button class="btn mini" data-role="csv">Exportar CSV</button>
+  </div>
+  <div class="count">${Math.min(st.limit,rows.length)} de ${rows.length} grupos · ordenado por ${k==='g'?'grupo':k==='a'?'Acc Type':k==='pv'?'PdVs':k==='tam'?'oportunidade total':'oportunidade '+(PRODS.find(p=>p.k===k)||{label:k}).label}</div>
+  <div class="twrap"><table><thead><tr>`;
+  for(const [ck,cl] of cols){
+    const sortable = ck!=='loc';
+    const right = !['g','a','loc'].includes(ck);
+    html += `<th data-sort="${sortable?ck:''}" class="${k===ck?'sorted ':''}${right?'r':''}">${cl}${k===ck?' <span class="arr">'+(dir>0?'▲':'▼')+'</span>':''}</th>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  for(const r of rows.slice(0,st.limit)){
+    const tpp = r.tpp||{};
+    html += `<tr>
+      <td class="gname">${esc(r.g)}${r.ps?' <span class="badge b-ps" title="Politicamente sensível">PS</span>':''}</td>
+      <td>${r.a?`<span class="badge b-${r.a.toLowerCase()}">${r.a}</span>`:'<span class="sub">—</span>'}</td>
+      <td class="r">${r.pv||'—'}</td>
+      <td class="sub">${esc(r.ci)}${r.ci&&r.uf?' / ':''}${esc(r.uf)}</td>
+      ${PRODS.map(p=>`<td class="r ${tpp[p.k]?'money dim':'sub'}">${tpp[p.k]?fmtBRL(tpp[p.k]):'—'}</td>`).join('')}
+      <td class="r ${r.tam?'money':'sub'}">${r.tam?fmtBRL(r.tam):'—'}</td></tr>`;
+  }
+  html += `</tbody></table></div>
+  <div class="morebar"><button class="btn ${rows.length<=st.limit?'hidden':''}" data-role="more">Mostrar mais</button></div>`;
+  host.innerHTML = html;
+
+  host.querySelector('[data-role=csv]').onclick = ()=>{
+    const head = ['Grupo','Acc Type','PdVs','Marcas','Cidade','UF','Território','Diretor','Mercado',
+      ...PRODS.map(p=>'Opp '+p.label), 'Opp Total'];
+    const lines = wsRows().map(r=>[r.g,r.a,r.pv||'',r.mc||'',r.ci,r.uf,r.t,r.d,r.mk||'',
+      ...PRODS.map(p=>(r.tpp&&r.tpp[p.k])||0), r.tam||0]);
+    downloadCsv(head, lines, 'cockpit_whitespace_'+id+(state.t?'_'+state.t:''));
+  };
+  const more = host.querySelector('[data-role=more]');
+  if(more) more.onclick = ()=>{st.limit+=200; renderWhitespace(id);};
+  host.querySelectorAll('th[data-sort]').forEach(th=>{
+    if(!th.dataset.sort) return;
+    th.onclick = ()=>{const kk=th.dataset.sort;
+      st.sort = st.sort.k===kk ? {k:kk,dir:-st.sort.dir} : {k:kk,dir:-1};
+      renderWhitespace(id);};
+  });
+}
+
+function downloadCsv(head, lines, name){
+  const csv = [head, ...lines].map(line=>line.map(v=>{
+    v = v==null?'':String(v);
+    return /[";\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+  }).join(';')).join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name+'.csv';
+  a.click();
+}
+
+/* =====================================================================
+   Painéis específicos
+===================================================================== */
+function renderDSM(){
+  const rows = filtered();
+  const clients = rows.filter(r=>r.cl);
+  const mrr = clients.reduce((s,r)=>s+r.ms,0);
+  const tamTot = rows.reduce((s,r)=>s+(r.tam||0),0);
+  const tamNC = rows.filter(r=>!r.cl).reduce((s,r)=>s+(r.tam||0),0);
+  const scope = state.t || 'Todos os territórios';
+
+  const sorted = [...clients].sort((a,b)=>b.ms-a.ms);
+  const top10 = sorted.slice(0,10);
+  const top10Mrr = top10.reduce((s,r)=>s+r.ms,0);
+  const conc = mrr>0 ? top10Mrr/mrr : 0;
+  const multi = clients.filter(r=>PRODS.filter(p=>r.tem&&r.tem[p.k]).length>=2).length;
+
+  $('dsmKpis').innerHTML = `
+    <div class="kpi"><div class="kl">MRR — ${esc(scope)}</div><div class="kv">${fmtK(mrr)}</div><div class="ks">${clients.length} clientes ativos</div></div>
+    <div class="kpi"><div class="kl">Penetração de logos</div><div class="kv">${pct(clients.length, rows.length)}</div><div class="ks">${clients.length} de ${rows.length} grupos mapeados</div></div>
+    <div class="kpi"><div class="kl">TAM não capturado</div><div class="kv">${fmtK(tamNC)}</div><div class="ks">de ${fmtK(tamTot)} TAM total</div></div>
+    <div class="kpi ${conc>0.5?'risk':(conc>0.35?'warn':'')}"><div class="kl">Concentração top-10</div><div class="kv">${pct(top10Mrr,mrr)}</div><div class="ks">do MRR em 10 contas</div></div>
+    <div class="kpi"><div class="kl">Clientes multi-produto</div><div class="kv">${pct(multi, clients.length)}</div><div class="ks">${multi} contas com 2+ produtos</div></div>`;
+
+  $('dsmPen').innerHTML = PRODS.map(p=>{
+    const n = clients.filter(r=>r.tem&&r.tem[p.k]).length;
+    const m = clients.reduce((s,r)=>s+((r.mrr&&r.mrr[p.k])||0),0);
+    const w = clients.length>0 ? 100*n/clients.length : 0;
+    return `<div class="brow"><span>${p.label}</span>
+      <div class="btrack"><div class="bfill" style="width:${Math.max(w,1)}%"></div></div>
+      <span class="bval">${n} contas · ${pct(n,clients.length)} · ${fmtK(m)}</span></div>`;
+  }).join('');
+
+  let acc=0;
+  $('dsmTop10').innerHTML = top10.length===0 ? '<div class="sub">Sem clientes no recorte atual.</div>' :
+    top10.map(r=>{
+      acc += r.ms;
+      const w = top10[0].ms>0 ? 100*r.ms/top10[0].ms : 0;
+      return `<div class="brow"><span title="${esc(r.g)}" style="overflow:hidden;text-overflow:ellipsis;">${esc(r.g)}</span>
+        <div class="btrack"><div class="bfill alt" style="width:${Math.max(w,1)}%"></div></div>
+        <span class="bval">${fmtK(r.ms)} · acum ${pct(acc,mrr)}</span></div>`;
+    }).join('');
+
+  const alerts = [];
+  if(conc>0.5 && clients.length>10) alerts.push(`<div class="alert red"><b>Concentração crítica:</b> top-10 clientes representam ${pct(top10Mrr,mrr)} do MRR do recorte. Risco de churn concentrado.</div>`);
+  else if(conc>0.35 && clients.length>10) alerts.push(`<div class="alert"><b>Concentração elevada:</b> top-10 clientes = ${pct(top10Mrr,mrr)} do MRR.</div>`);
+  const nChat = clients.filter(r=>r.tem&&r.tem.chat).length;
+  if(clients.length>=10 && nChat/clients.length<0.15) alerts.push(`<div class="alert"><b>Whitespace Chat:</b> apenas ${pct(nChat, clients.length)} da base tem Chat contratado — oportunidade de cross-sell.</div>`);
+  const ps = rows.filter(r=>r.ps);
+  if(ps.length>0) alerts.push(`<div class="alert"><b>${ps.length} conta(s) politicamente sensível(is)</b> no recorte: ${esc(ps.slice(0,5).map(r=>r.g).join(', '))}${ps.length>5?'…':''}. Alinhar abordagem antes de qualquer contato.</div>`);
+  $('dsmAlerts').innerHTML = alerts.length ? alerts.join('') : '<div class="sub" style="margin-bottom:8px;">Nenhum alerta no recorte atual.</div>';
+
+  renderClientTable('dsm');
+}
+
+function renderTAM(){
+  const rows = ctRows('tam');
+  const all = filtered().filter(r=>r.cl);
+  const mrr = all.reduce((s,r)=>s+r.ms,0);
+  const crmv = all.filter(r=>r.tem&&r.tem.crmv).length;
+  const csList = all.map(crossSell).filter(x=>x&&x.gapVal>0);
+  const csTam = csList.reduce((s,x)=>s+x.gapVal,0);
+  const alta = all.filter(r=>{const c=crossSell(r); const tmp={g:r.g,cs:c}; return c&&c.gapVal>0&&effPrio(tmp)==='ALTA';}).length;
+  $('tamKpis').innerHTML = `
+    <div class="kpi"><div class="kl">MRR da carteira</div><div class="kv">${fmtK(mrr)}</div><div class="ks">${all.length} contas no recorte</div></div>
+    <div class="kpi"><div class="kl">Contas com CRM Vendas</div><div class="kv">${crmv}</div><div class="ks">elegíveis a cross-sell (produto âncora)</div></div>
+    <div class="kpi"><div class="kl">TAM de cross-sell</div><div class="kv">${fmtK(csTam)}</div><div class="ks">gaps de CRM Pós, Chat e F&I</div></div>
+    <div class="kpi warn"><div class="kl">Prioridade ALTA</div><div class="kv">${alta}</div><div class="ks">considerando edições manuais</div></div>`;
+  renderClientTable('tam');
+  renderWhitespace('tam');
+}
+
+function renderBD(){
+  const nc = wsRows();
+  const tam = nc.reduce((s,r)=>s+(r.tam||0),0);
+  const high = nc.filter(r=>r.a==='High').length, mid = nc.filter(r=>r.a==='Mid').length;
+  const pdv = nc.reduce((s,r)=>s+(r.pv||0),0);
+  const csList = filtered().filter(r=>r.cl).map(crossSell).filter(x=>x&&x.gapVal>0);
+  const csTam = csList.reduce((s,x)=>s+x.gapVal,0);
+  $('bdKpis').innerHTML = `
+    <div class="kpi"><div class="kl">Grupos sem produto</div><div class="kv">${nc.length}</div><div class="ks">${pdv.toLocaleString('pt-BR')} PdVs no total</div></div>
+    <div class="kpi"><div class="kl">Opp novas logos</div><div class="kv">${fmtK(tam)}</div><div class="ks">TAM Subscription (proxy)</div></div>
+    <div class="kpi"><div class="kl">Opp cross-sell na base</div><div class="kv">${fmtK(csTam)}</div><div class="ks">${csList.length} contas com gaps</div></div>
+    <div class="kpi warn"><div class="kl">Contas High</div><div class="kv">${high}</div><div class="ks">${mid} contas Mid na segunda onda</div></div>`;
+  renderWhitespace('bd');
+  renderClientTable('bd');
+}
+
+/* ---------- wiring geral ---------- */
+function renderAll(){
+  ['dsm','tam','bd'].forEach(v=>$('view-'+v).classList.toggle('hidden', state.view!==v));
+  if(state.view==='dsm') renderDSM();
+  if(state.view==='tam') renderTAM();
+  if(state.view==='bd') renderBD();
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); state.view=b.dataset.view; renderAll();
+}));
+function resetLimits(){ Object.values(CT).forEach(s=>s.limit=100); Object.values(WS).forEach(s=>s.limit=100); }
+$('fT').onchange = e=>{state.t=e.target.value; resetLimits(); renderAll();};
+$('fD').onchange = e=>{state.d=e.target.value; resetLimits(); renderAll();};
+$('fA').onchange = e=>{state.a=e.target.value; resetLimits(); renderAll();};
+$('fU').onchange = e=>{state.u=e.target.value; resetLimits(); renderAll();};
+let qt; $('fQ').oninput = e=>{clearTimeout(qt); qt=setTimeout(()=>{state.q=e.target.value; renderAll();},200);};
+renderAll();
+</script>
+</body>
+</html>
