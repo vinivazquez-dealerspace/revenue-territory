@@ -17,6 +17,15 @@ import pandas as pd
 
 SHEET = "DB-Territorios"
 
+# Cesar foi demitido em 2026. Bases xlsx anteriores ainda podem referenciá-lo
+# como diretor — remapeamos para Brandão/Varela por território.
+BRANDAO_TERRS = {"T1", "T2", "T4"}
+
+def remap_diretor(d, t):
+    if d == "Cesar":
+        return "Brandão" if t in BRANDAO_TERRS else "Varela"
+    return d
+
 def tv(r, col):
     v = pd.to_numeric(r[col], errors="coerce")
     return 0 if pd.isna(v) else round(float(v))
@@ -36,7 +45,7 @@ def main(path):
             "uf": str(r["Estado Matriz"]).strip() if pd.notna(r["Estado Matriz"]) else "",
             "ci": str(r["Cidade"]).strip() if pd.notna(r["Cidade"]) else "",
             "t": str(terr),
-            "d": str(r["Diretor"]).strip() if pd.notna(r["Diretor"]) else "",
+            "d": remap_diretor(str(r["Diretor"]).strip() if pd.notna(r["Diretor"]) else "", str(terr)),
             "cl": cl,
             "ms": tv(r, "MRR Subscription"),
             "tam": tv(r, "TAM \nSubscription"),
