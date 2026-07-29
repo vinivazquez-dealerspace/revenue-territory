@@ -10,12 +10,12 @@
     {"nome": "Ramon Rocha do Nascimento",              "cargo": "DSM",  "territorios": ["T4"],                             "email": "ramon.rocha@dealerspace.ai"},
     {"nome": "Juliana Galassi Bertoti",                "cargo": "DSM",  "territorios": ["Velocity"],                       "email": "juliana.bertoti@dealerspace.ai"},
     {"nome": "Natália Cristina Dias",                  "cargo": "DSM",  "territorios": ["T5"], "ufs": ["AC","AM","AP","DF","GO","MS","MT","PA","RO","RR","TO"], "email": "natalia.dias@dealerspace.ai"},
-    {"nome": "Marcelo Henrique Goncalves Maciel",      "cargo": "TAM",  "territorios": ["T0", "T1"], "ufs": ["SP","MG"],   "email": "marcelo.maciel@dealerspace.ai"},
+    {"nome": "Marcelo Henrique Goncalves Maciel",      "cargo": "TAM",  "territorios": ["T1"], "ufs": ["SP","MG"],         "email": "marcelo.maciel@dealerspace.ai"},
     {"nome": "Luis Aparecido Ferreira",                "cargo": "TAM",  "territorios": ["T2"], "ufs": ["PR","SC","RS"],    "email": "luis.ferreira@dealerspace.ai"},
     {"nome": "Guilherme Sandrini Cunha",               "cargo": "TAM",  "territorios": ["T3"], "ufs": ["RJ","ES","DF"],    "email": "guilherme.sandrini@dealerspace.ai"},
     {"nome": "Geraldo Stein da Silveira",              "cargo": "TAM",  "territorios": ["T4"], "ufs": ["AL","CE","MA","PB","PE","PI","RN","SE","BA"], "email": "geraldo.stein@dealerspace.ai"},
     {"nome": "Natiara Paulino",                        "cargo": "VSAM", "territorios": ["Velocity"],                       "email": "natiara.paulino@dealerspace.ai"},
-    {"nome": "Daniel Brandão",                         "cargo": "Diretor", "territorios": ["T1", "T2", "T4"],              "email": "daniel.brandao@dealerspace.ai"},
-    {"nome": "Varela",                                 "cargo": "Diretor", "territorios": ["T0", "T3", "T5", "Velocity", "OEM", "Sem território"], "email": "fintech@dealerspace.ai"}
+    {"nome": "Daniel Brandão",                         "cargo": "TAM",  "territorios": ["OEM", "T0"],                      "email": "daniel.brandao@dealerspace.ai"},
+    {"nome": "Varela",                                 "cargo": "Diretor", "territorios": ["T3", "T5", "Velocity"],        "email": "fintech@dealerspace.ai"}
   ]
 }
